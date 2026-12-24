@@ -1,9 +1,13 @@
+import os
 import sys
 import copy
 import json
 import math
 import queue
+import tempfile
 import threading
+import subprocess
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -31,7 +35,10 @@ from PySide6.QtWidgets import (
 
 
 APP_NAME = "Node 1"
-APP_VERSION = "0.7.0"
+APP_VERSION = "0.8.0"
+GITHUB_REPO = "galaxyKnH/Node1"
+UPDATE_LATEST_RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+UPDATE_CHECK_TIMEOUT = 1.5   # seconds; offline / slow / no release -> silently ignored
 COLUMNS = 3
 SAMPLE_RATE = 44100
 AUDIO_CHANNELS = 2
@@ -86,6 +93,85 @@ def clamp_int(value, lo, hi, default):
     except (TypeError, ValueError):
         return default
     return max(lo, min(hi, number))
+
+
+def parse_version(text):
+    """'v0.8.0' -> (0, 8, 0). Unparsable text -> ()."""
+    text = str(text or "").strip()
+    if text[:1] in ("v", "V"):
+        text = text[1:]
+    parts = []
+    for chunk in text.replace("-", ".").replace("_", ".").split("."):
+        digits = "".join(ch for ch in chunk if ch.isdigit())
+        if digits:
+            parts.append(int(digits))
+    return tuple(parts)
+
+
+def is_newer_version(candidate, current):
+    """True if version 'candidate' is newer than 'current'."""
+    new = parse_version(candidate)
+    old = parse_version(current)
+    if not new:
+        return False
+    size = max(len(new), len(old))
+    new = new + (0,) * (size - len(new))
+    old = old + (0,) * (size - len(old))
+    return new > old
+
+
+def download_update_asset(url, destination, timeout=60):
+    """Download the release exe to 'destination'. Returns True on success."""
+    try:
+        request = urllib.request.Request(
+            url, headers={"User-Agent": f"Node1/{APP_VERSION}"}
+        )
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            with open(destination, "wb") as out_file:
+                while True:
+                    chunk = response.read(1 << 16)
+                    if not chunk:
+                        break
+                    out_file.write(chunk)
+        return os.path.getsize(destination) > 10_000
+    except Exception:
+        return False
+
+
+def apply_update_and_restart(new_exe_path, target_exe_path):
+    """Queue a tiny detached batch script that waits for this process to exit,
+    replaces the exe with the downloaded one and launches it again."""
+    if not sys.platform.startswith("win"):
+        return False
+    try:
+        script_path = os.path.join(
+            os.path.dirname(new_exe_path), "node1_apply_update.bat"
+        )
+        lines = [
+            "@echo off",
+            "ping 127.0.0.1 -n 4 >nul",          # give the old process ~3 s to exit
+            f'copy /Y "{new_exe_path}" "{target_exe_path}" >nul',
+            "if errorlevel 1 (",
+            "  ping 127.0.0.1 -n 3 >nul",
+            f'  copy /Y "{new_exe_path}" "{target_exe_path}" >nul',
+            ")",
+            f'start "" "{target_exe_path}"',
+            f'del "{new_exe_path}" >nul 2>nul',
+            'del "%~f0"',
+        ]
+        with open(script_path, "w", encoding="ascii", errors="ignore") as script:
+            script.write("\r\n".join(lines) + "\r\n")
+        flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
+            subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+        )
+        subprocess.Popen(
+            ["cmd.exe", "/c", script_path],
+            creationflags=flags,
+            close_fds=True,
+        )
+        return True
+    except Exception:
+        return False
 
 
 def velocity_to_gain(velocity, curve="Normal", sensitivity=1.0):
@@ -930,6 +1016,7 @@ class MainWindow(QMainWindow):
 
         self._update_undo_buttons()
         self._update_title()
+        self._start_update_check()
 
         if not MIDI_AVAILABLE:
             self.status_label.setText(f"MIDI UNAVAILABLE: {MIDI_IMPORT_ERROR}")
@@ -1868,6 +1955,58 @@ class MainWindow(QMainWindow):
         if answer == QMessageBox.StandardButton.Discard:
             return True
         return False
+
+    # ------------------------------------------------------------------
+    # Auto-update (startup check against GitHub releases)
+    # ------------------------------------------------------------------
+    def _start_update_check(self):
+        """Non-blocking check for a newer release at startup (packaged exe only)."""
+        if not getattr(sys, "frozen", False):
+            return
+        try:
+            threading.Thread(target=self._check_for_updates, daemon=True).start()
+        except Exception:
+            pass
+
+    def _check_for_updates(self):
+        """Ask GitHub for the latest release; if newer, download it, replace the exe and relaunch."""
+        try:
+            request = urllib.request.Request(
+                UPDATE_LATEST_RELEASE_API,
+                headers={
+                    "User-Agent": f"Node1/{APP_VERSION}",
+                    "Accept": "application/vnd.github+json",
+                },
+            )
+            with urllib.request.urlopen(request, timeout=UPDATE_CHECK_TIMEOUT) as response:
+                data = json.loads(response.read().decode("utf-8", errors="replace"))
+
+            tag = str(data.get("tag_name") or "")
+            if not is_newer_version(tag, APP_VERSION):
+                return
+
+            asset_url = ""
+            for asset in data.get("assets") or []:
+                if str(asset.get("name", "")).lower().endswith(".exe"):
+                    asset_url = str(asset.get("browser_download_url") or "")
+                    break
+            if not asset_url:
+                return
+
+            if self._is_dirty():
+                return   # never interrupt unsaved edits; next launch will update
+
+            target_exe = os.path.abspath(sys.executable)
+            update_dir = os.path.join(tempfile.gettempdir(), "Node1_update")
+            os.makedirs(update_dir, exist_ok=True)
+            new_exe = os.path.join(update_dir, os.path.basename(target_exe))
+
+            if not download_update_asset(asset_url, new_exe):
+                return
+            if apply_update_and_restart(new_exe, target_exe):
+                os._exit(0)   # the batch script replaces the exe and opens the new version
+        except Exception:
+            return   # no internet / timeout / private repo / no release: ignore silently
 
     # Pad management
     def add_pad(self):

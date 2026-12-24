@@ -18,6 +18,9 @@ A desktop MIDI sample pad controller built with PySide6.
 - Pad duplication, copy / paste, undo / redo (Ctrl+Z / Ctrl+Y)
 - Trigger flash on pad tiles
 - JSON profile save / load with unsaved-changes warning
+- Startup update check against GitHub Releases: if a newer release exists, the exe
+  is downloaded, swapped in and the app reopens automatically (packaged exe only;
+  silently skipped when offline or when no release is available)
 
 ## Running from source
 
@@ -35,4 +38,4 @@ Profiles are JSON files stored in `profiles\`.
 
 ## Version
 
-v0.7.0
+v0.8.0
