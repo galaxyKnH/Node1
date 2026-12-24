@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+MIDI-Control-Studio/
+.venv/
+
+# Old backups (history now lives in git)
+Backup/
+
+# PyInstaller build output
+build/
+dist/
+*.spec
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

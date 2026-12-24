@@ -1,0 +1,384 @@
+{
+    "version": 7,
+    "next_id": 8,
+    "shift_key": 16777217,
+    "shift_midi_note": 48,
+    "pads": [
+        {
+            "id": 1,
+            "name": "Snare/RS",
+            "color": "#343a46",
+            "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Snare2/1-Snare.wav",
+            "layers": [
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Snare2/1-Snare.wav",
+                    "vel_min": 1,
+                    "vel_max": 21
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Snare2/6-Snare.wav",
+                    "vel_min": 22,
+                    "vel_max": 42
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Snare2/16-Snare.wav",
+                    "vel_min": 43,
+                    "vel_max": 63
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Snare2/28-Snare.wav",
+                    "vel_min": 64,
+                    "vel_max": 85
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Snare2/43-Snare.wav",
+                    "vel_min": 86,
+                    "vel_max": 106
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Snare2/56-Snare.wav",
+                    "vel_min": 107,
+                    "vel_max": 127
+                }
+            ],
+            "volume": 100,
+            "pitch": -3,
+            "pan": 0,
+            "mode": "One-shot",
+            "midi_note": 62,
+            "velocity_curve": "Normal",
+            "vel_sensitivity": 100,
+            "brightness": 63,
+            "shift_b": {
+                "wav": "D:/.Download/Drums/SMDrum Stereo (Samples)/RimShot_Stereo/RR1/01_RimShot_Stereo_RR1.wav",
+                "layers": [
+                    {
+                        "wav": "D:/.Download/Drums/SMDrum Stereo (Samples)/RimShot_Stereo/RR1/01_RimShot_Stereo_RR1.wav",
+                        "vel_min": 1,
+                        "vel_max": 63
+                    },
+                    {
+                        "wav": "D:/.Download/Drums/SMDrum Stereo (Samples)/RimShot_Stereo/RR1/10_RimShot_Stereo_RR1.wav",
+                        "vel_min": 64,
+                        "vel_max": 127
+                    }
+                ]
+            }
+        },
+        {
+            "id": 2,
+            "name": "Tom1",
+            "color": "#343a46",
+            "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/1-Tom1.wav",
+            "layers": [
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/1-Tom1.wav",
+                    "vel_min": 1,
+                    "vel_max": 21
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/3-Tom1.wav",
+                    "vel_min": 22,
+                    "vel_max": 42
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/5-Tom1.wav",
+                    "vel_min": 43,
+                    "vel_max": 63
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/7-Tom1.wav",
+                    "vel_min": 64,
+                    "vel_max": 85
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/9-Tom1.wav",
+                    "vel_min": 86,
+                    "vel_max": 106
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/11-Tom1.wav",
+                    "vel_min": 107,
+                    "vel_max": 127
+                }
+            ],
+            "volume": 100,
+            "pitch": 0,
+            "pan": 0,
+            "mode": "One-shot",
+            "midi_note": 72,
+            "velocity_curve": "Normal",
+            "vel_sensitivity": 100,
+            "brightness": 60,
+            "shift_b": {
+                "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom1/1-Tom1.wav",
+                "layers": []
+            }
+        },
+        {
+            "id": 3,
+            "name": "Bass",
+            "color": "#343a46",
+            "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/1-KdrumL.wav",
+            "layers": [
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/1-KdrumL.wav",
+                    "vel_min": 1,
+                    "vel_max": 16
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/4-KdrumL.wav",
+                    "vel_min": 17,
+                    "vel_max": 32
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/8-KdrumL.wav",
+                    "vel_min": 33,
+                    "vel_max": 48
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/12-KdrumL.wav",
+                    "vel_min": 49,
+                    "vel_max": 63
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/15-KdrumL.wav",
+                    "vel_min": 64,
+                    "vel_max": 79
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/18-KdrumL.wav",
+                    "vel_min": 80,
+                    "vel_max": 95
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/21-KdrumL.wav",
+                    "vel_min": 96,
+                    "vel_max": 111
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/KdrumL/25-KdrumL.wav",
+                    "vel_min": 112,
+                    "vel_max": 127
+                }
+            ],
+            "volume": 100,
+            "pitch": 0,
+            "pan": 0,
+            "mode": "One-shot",
+            "midi_note": 50,
+            "velocity_curve": "Soft",
+            "vel_sensitivity": 100,
+            "brightness": 60,
+            "shift_b": {
+                "wav": "",
+                "layers": []
+            }
+        },
+        {
+            "id": 4,
+            "name": "Tom2",
+            "color": "#343a46",
+            "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom2/1-Tom2.wav",
+            "layers": [
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom2/1-Tom2.wav",
+                    "vel_min": 1,
+                    "vel_max": 21
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom2/3-Tom2.wav",
+                    "vel_min": 22,
+                    "vel_max": 42
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom2/8-Tom2.wav",
+                    "vel_min": 43,
+                    "vel_max": 63
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom2/10-Tom2.wav",
+                    "vel_min": 64,
+                    "vel_max": 85
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom2/11-Tom2.wav",
+                    "vel_min": 86,
+                    "vel_max": 106
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom2/13-Tom2.wav",
+                    "vel_min": 107,
+                    "vel_max": 127
+                }
+            ],
+            "volume": 100,
+            "pitch": 0,
+            "pan": 0,
+            "mode": "One-shot",
+            "midi_note": 74,
+            "velocity_curve": "Normal",
+            "vel_sensitivity": 100,
+            "brightness": 60,
+            "shift_b": {
+                "wav": "",
+                "layers": []
+            }
+        },
+        {
+            "id": 5,
+            "name": "Tom3",
+            "color": "#343a46",
+            "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/1-Tom3.wav",
+            "layers": [
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/1-Tom3.wav",
+                    "vel_min": 1,
+                    "vel_max": 18
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/3-Tom3.wav",
+                    "vel_min": 19,
+                    "vel_max": 36
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/7-Tom3.wav",
+                    "vel_min": 37,
+                    "vel_max": 54
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/9-Tom3.wav",
+                    "vel_min": 55,
+                    "vel_max": 73
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/11-Tom3.wav",
+                    "vel_min": 74,
+                    "vel_max": 91
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/13-Tom3.wav",
+                    "vel_min": 92,
+                    "vel_max": 109
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/Tom3/15-Tom3.wav",
+                    "vel_min": 110,
+                    "vel_max": 127
+                }
+            ],
+            "volume": 100,
+            "pitch": 0,
+            "pan": 0,
+            "mode": "One-shot",
+            "midi_note": 76,
+            "velocity_curve": "Normal",
+            "vel_sensitivity": 100,
+            "brightness": 60,
+            "shift_b": {
+                "wav": "",
+                "layers": []
+            }
+        },
+        {
+            "id": 6,
+            "name": "Crash",
+            "color": "#343a46",
+            "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/CrashL/1-CrashL.wav",
+            "layers": [
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/CrashL/1-CrashL.wav",
+                    "vel_min": 1,
+                    "vel_max": 21
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/CrashL/2-CrashL.wav",
+                    "vel_min": 22,
+                    "vel_max": 42
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/CrashL/4-CrashL.wav",
+                    "vel_min": 43,
+                    "vel_max": 63
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/CrashL/6-CrashL.wav",
+                    "vel_min": 64,
+                    "vel_max": 85
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/CrashL/7-CrashL.wav",
+                    "vel_min": 86,
+                    "vel_max": 106
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/CrashL/9-CrashL.wav",
+                    "vel_min": 107,
+                    "vel_max": 127
+                }
+            ],
+            "volume": 100,
+            "pitch": 0,
+            "pan": 40,
+            "mode": "One-shot",
+            "midi_note": 54,
+            "velocity_curve": "Hard",
+            "vel_sensitivity": 100,
+            "brightness": 60,
+            "shift_b": {
+                "wav": "",
+                "layers": []
+            }
+        },
+        {
+            "id": 7,
+            "name": "Ride/Clap",
+            "color": "#343a46",
+            "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/RideR/1-RideR.wav",
+            "layers": [
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/RideR/1-RideR.wav",
+                    "vel_min": 1,
+                    "vel_max": 21
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/RideR/2-RideR.wav",
+                    "vel_min": 22,
+                    "vel_max": 42
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/RideR/3-RideR.wav",
+                    "vel_min": 43,
+                    "vel_max": 63
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/RideR/6-RideR.wav",
+                    "vel_min": 64,
+                    "vel_max": 85
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/RideR/8-RideR.wav",
+                    "vel_min": 86,
+                    "vel_max": 106
+                },
+                {
+                    "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/RideR/10-RideR.wav",
+                    "vel_min": 107,
+                    "vel_max": 127
+                }
+            ],
+            "volume": 100,
+            "pitch": 0,
+            "pan": 0,
+            "mode": "One-shot",
+            "midi_note": 56,
+            "velocity_curve": "Soft",
+            "vel_sensitivity": 100,
+            "brightness": 60,
+            "shift_b": {
+                "wav": "D:/.Download/Drums/MuldjordKit-SFZ+WAV-20201018/MuldjordKit SFZ+WAV-20201018/samples/wacs_808_stocky_v.wav",
+                "layers": []
+            }
+        }
+    ]
+}
