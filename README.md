@@ -17,7 +17,7 @@ A desktop MIDI sample pad controller built with PySide6.
 ## Running from source
 
 ```bat
-python temp.py
+python Node1.py
 ```
 
 Requires: `PySide6`, `numpy`, `sounddevice`, `soundfile`, `pygame-ce` (optional, for MIDI input).
@@ -26,9 +26,7 @@ The app's virtual environment lives in `MIDI-Control-Studio\.venv`.
 
 ## Profiles
 
-Profiles are JSON files stored in `profiles\`. They reference WAV files by their
-absolute path (samples are kept outside of this repository in
-`D:\.Main\FLstudio\DrumSamples\`).
+Profiles are JSON files stored in `profiles\`.
 
 ## Version
 
