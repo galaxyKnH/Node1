@@ -9,6 +9,12 @@ MIDI-Control-Studio/
 # Old backups (history now lives in git)
 Backup/
 
+# Local profiles (kept on disk, not tracked)
+profiles/
+
+# Built executable
+*.exe
+
 # PyInstaller build output
 build/
 dist/
