@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 
 
 APP_NAME = "Node 1"
-APP_VERSION = "0.6.0"
+APP_VERSION = "0.7.0"
 COLUMNS = 3
 SAMPLE_RATE = 44100
 AUDIO_CHANNELS = 2
@@ -48,6 +48,24 @@ NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 CURVE_EXPONENTS = {"Soft": 1.0, "Normal": 2.0, "Hard": 3.0}
 VELOCITY_CURVES = list(CURVE_EXPONENTS.keys())
 LEGACY_CURVES = {"Linear": "Soft"}  # old profile names -> new names
+
+# Sound settings that belong to EACH bank separately.
+BANK_SETTING_KEYS = (
+    "volume", "pitch", "pan", "mode",
+    "velocity_curve", "vel_sensitivity", "brightness",
+)
+BANK_SETTING_DEFAULTS = {
+    "volume": 100,
+    "pitch": 0,
+    "pan": 0,
+    "mode": "One-shot",
+    "velocity_curve": "Normal",
+    "vel_sensitivity": 100,
+    "brightness": 60,
+}
+MAX_VOLUME = 150            # the volume slider ALWAYS goes up to 150%
+SHIFT_VOLUME_MAX = 150      # engine/loader clamp for the 150% volume range
+SHIFT_VOLUME_STEP = 5       # while the keyboard SHIFT key is held, volume snaps to the nearest 5%
 
 
 # ----------------------------------------------------------------------
@@ -113,6 +131,65 @@ def bank_has_sound(pad, bank):
     """True if the bank itself has a sample or layers assigned (no fallback)."""
     data = (pad.get("shift_b") or {}) if bank == "B" else pad
     return bool(data.get("wav") or (data.get("layers") or []))
+
+
+def get_bank_settings(pad, bank="A"):
+    """Sound settings for one bank.
+
+    Bank 1's settings live on the pad itself, Bank 2's inside 'shift_b'.
+    For old profiles without Bank 2 settings, Bank 1's values are used as fallback.
+    """
+    if bank == "B":
+        data = pad.get("shift_b") or {}
+        return {
+            key: data.get(key, pad.get(key, BANK_SETTING_DEFAULTS[key]))
+            for key in BANK_SETTING_KEYS
+        }
+    return {
+        key: pad.get(key, BANK_SETTING_DEFAULTS[key])
+        for key in BANK_SETTING_KEYS
+    }
+
+
+def ensure_bank_settings(pad):
+    """Make sure 'shift_b' carries its own full set of settings keys."""
+    data = pad.setdefault("shift_b", {"wav": "", "layers": []})
+    for key in BANK_SETTING_KEYS:
+        if key not in data:
+            data[key] = pad.get(key, BANK_SETTING_DEFAULTS[key])
+    return data
+
+
+def normalize_bank_settings(raw, fallback):
+    """Validate Bank 2 settings from profile data, inheriting 'fallback' for missing keys."""
+    raw = raw if isinstance(raw, dict) else {}
+    result = {}
+    result["volume"] = clamp_int(
+        raw.get("volume"), 0, SHIFT_VOLUME_MAX,
+        clamp_int(fallback.get("volume", 100), 0, SHIFT_VOLUME_MAX, 100),
+    )
+    result["pitch"] = clamp_int(
+        raw.get("pitch"), -24, 24,
+        clamp_int(fallback.get("pitch", 0), -24, 24, 0),
+    )
+    result["pan"] = clamp_int(
+        raw.get("pan"), -100, 100,
+        clamp_int(fallback.get("pan", 0), -100, 100, 0),
+    )
+    mode = raw.get("mode", fallback.get("mode", "One-shot"))
+    result["mode"] = "Hold" if mode == "Hold" else "One-shot"
+    curve = raw.get("velocity_curve", fallback.get("velocity_curve", "Normal"))
+    curve = LEGACY_CURVES.get(curve, curve)
+    result["velocity_curve"] = curve if curve in VELOCITY_CURVES else "Normal"
+    result["vel_sensitivity"] = clamp_int(
+        raw.get("vel_sensitivity"), 0, 100,
+        clamp_int(fallback.get("vel_sensitivity", 100), 0, 100, 100),
+    )
+    result["brightness"] = clamp_int(
+        raw.get("brightness"), 0, 100,
+        clamp_int(fallback.get("brightness", 60), 0, 100, 60),
+    )
+    return result
 
 
 def get_pad_layers(pad, bank="A"):
@@ -211,7 +288,7 @@ def default_pad(pad_id):
         "velocity_curve": "Normal",
         "vel_sensitivity": 100,
         "brightness": 60,
-        "shift_b": {"wav": "", "layers": []},
+        "shift_b": {"wav": "", "layers": [], **BANK_SETTING_DEFAULTS},
     }
 
 
@@ -384,8 +461,8 @@ class AudioEngine:
         if sample is None:
             sample = self.load_sample(file_path)
 
-        # Volume: pad volume * velocity curve
-        pad_vol = max(0, min(100, pad.get("volume", 100))) / 100.0
+        # Volume: pad volume * velocity curve (up to 150% for the shift bank)
+        pad_vol = max(0, min(SHIFT_VOLUME_MAX, pad.get("volume", 100))) / 100.0
         sensitivity = max(0, min(100, pad.get("vel_sensitivity", 100))) / 100.0
         vel_gain = velocity_to_gain(
             velocity,
@@ -818,6 +895,7 @@ class MainWindow(QMainWindow):
         self.shift_midi_learning = False
         self.shift_key_capture = False
         self.shift_pressed = False
+        self.shift_modifier_down = False   # physical keyboard SHIFT key held down
 
         self.undo_stack = []
         self.redo_stack = []
@@ -1209,8 +1287,11 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.volume_label)
 
         self.volume_slider = QSlider(Qt.Orientation.Horizontal)
-        self.volume_slider.setRange(0, 100)
+        self.volume_slider.setRange(0, MAX_VOLUME)
         self.volume_slider.setValue(100)
+        self.volume_slider.setToolTip(
+            "Volume goes up to 150%. Hold the keyboard SHIFT key to snap to the nearest 5%."
+        )
         self.volume_slider.valueChanged.connect(self.update_volume)
         layout.addWidget(self.volume_slider)
 
@@ -1257,27 +1338,6 @@ class MainWindow(QMainWindow):
         layout.addLayout(actions_row)
 
         layout.addStretch()
-
-        divider = QFrame()
-        divider.setFrameShape(QFrame.Shape.HLine)
-        divider.setStyleSheet("color: #373c48;")
-        layout.addWidget(divider)
-
-        master_title = QLabel("MASTER")
-        master_title.setFont(get_font(10, True))
-        master_title.setStyleSheet(f"color: {ACCENT};")
-        layout.addWidget(master_title)
-
-        self.master_label = QLabel("Master Volume: 100%")
-        layout.addWidget(self.master_label)
-
-        self.master_slider = QSlider(Qt.Orientation.Horizontal)
-        self.master_slider.setRange(0, 100)
-        self.master_slider.setValue(100)
-        self.master_slider.valueChanged.connect(
-            self.update_master_volume
-        )
-        layout.addWidget(self.master_slider)
 
         # One undo step per slider drag (press -> release) instead of one per tick
         for slider in (
@@ -1395,10 +1455,15 @@ class MainWindow(QMainWindow):
         if event.type() == QEvent.Type.ApplicationDeactivate:
             self.shift_pressed = False
             self._set_active_bank("A")
+            self._set_shift_modifier(False)
         if event.type() == QEvent.Type.WindowDeactivate and watched is self:
             self.shift_pressed = False
             self._set_active_bank("A")
+            self._set_shift_modifier(False)
         if event.type() in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
+            # Track the physical keyboard SHIFT key (0-150% volume mode while held)
+            if event.key() == Qt.Key.Key_Shift:
+                self._set_shift_modifier(event.type() == QEvent.Type.KeyPress)
             if QApplication.activeWindow() is self:
                 key = event.key()
                 if event.type() == QEvent.Type.KeyPress and self.shift_key_capture:
@@ -1612,9 +1677,9 @@ class MainWindow(QMainWindow):
         triggered = []
 
         for pad in matched_pads:
-            is_hold = pad.get("mode", "One-shot") == "Hold"
             try:
                 play_pad = self._pad_for_playback(pad)
+                is_hold = play_pad.get("mode", "One-shot") == "Hold"
                 voice_id, layer_index = self.engine.play(play_pad, velocity=velocity)
                 triggered.append(
                     pad["name"] + self._layer_tag(pad, layer_index)
@@ -1937,6 +2002,40 @@ class MainWindow(QMainWindow):
                 QPushButton:hover {{ border: 1px solid {ACCENT}; color: {ACCENT}; }}
             """)
 
+    def _shift_held(self):
+        """True while the real keyboard SHIFT key is held down (the capital-letters key)."""
+        return self.shift_modifier_down or bool(
+            QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier
+        )
+
+    def _set_shift_modifier(self, down):
+        down = bool(down)
+        if down == self.shift_modifier_down:
+            return
+        self.shift_modifier_down = down
+        self._configure_volume_slider()
+        # Re-show the selected bank's stored volume inside the new slider range
+        if self.selected_pad:
+            settings = get_bank_settings(self.selected_pad, self.edit_bank)
+            self.volume_slider.blockSignals(True)
+            self.volume_slider.setValue(settings["volume"])
+            self.volume_slider.blockSignals(False)
+
+    def _configure_volume_slider(self):
+        """Volume slider always spans 0-150%; while keyboard SHIFT is held it steps/snaps by 5%."""
+        slider = self.volume_slider
+        was_blocked = slider.blockSignals(True)
+        slider.setRange(0, MAX_VOLUME)
+        slider.setSingleStep(SHIFT_VOLUME_STEP if self._shift_held() else 1)
+        slider.setPageStep(10)
+        slider.blockSignals(was_blocked)
+
+    def _edit_target(self, pad):
+        """Sound-settings dict for the bank selected in EDIT BANK (1 = pad, 2 = shift_b)."""
+        if self.edit_bank == "B":
+            return ensure_bank_settings(pad)
+        return pad
+
     def _pad_for_playback(self, pad):
         """Build a playback view without mutating the saved pad data."""
         if self.active_bank == "A":
@@ -1944,12 +2043,13 @@ class MainWindow(QMainWindow):
         bank_b = pad.get("shift_b") or {}
         layers_b = bank_b.get("layers") or []
         wav_b = bank_b.get("wav", "")
-        # No Bank 2 sound: the Bank 1 (first) sound plays in both banks.
+        # No Bank 2 sound: the Bank 1 (first) sound and its settings play in both banks.
         if not layers_b and not wav_b:
             return pad
         result = dict(pad)
         result["wav"] = wav_b
         result["layers"] = layers_b
+        result.update(get_bank_settings(pad, "B"))
         return result
 
     def refresh_layer_list(self):
@@ -2025,39 +2125,42 @@ class MainWindow(QMainWindow):
         for widget in sliders_and_combos:
             widget.blockSignals(True)
 
-        curve = pad.get("velocity_curve", "Normal")
+        # Show the settings of the bank selected in EDIT BANK (each bank has its own)
+        settings = get_bank_settings(pad, self.edit_bank)
+        self._configure_volume_slider()
+
+        curve = settings["velocity_curve"]
         if curve not in VELOCITY_CURVES:
             curve = "Normal"
         self.curve_combo.setCurrentText(curve)
 
-        self.sens_slider.setValue(pad.get("vel_sensitivity", 100))
-        self.bright_slider.setValue(pad.get("brightness", 60))
-        self.volume_slider.setValue(pad.get("volume", 100))
-        self.pitch_slider.setValue(pad.get("pitch", 0))
-        self.pan_slider.setValue(pad.get("pan", 0))
+        self.sens_slider.setValue(settings["vel_sensitivity"])
+        self.bright_slider.setValue(settings["brightness"])
+        self.volume_slider.setValue(settings["volume"])
+        self.pitch_slider.setValue(settings["pitch"])
+        self.pan_slider.setValue(settings["pan"])
 
-        self.mode_combo.setCurrentText(
-            pad.get("mode", "One-shot")
-        )
+        mode = settings["mode"]
+        self.mode_combo.setCurrentText(mode if mode in ("One-shot", "Hold") else "One-shot")
 
         for widget in sliders_and_combos:
             widget.blockSignals(False)
 
         self.sens_label.setText(
-            f"Velocity sensitivity: {pad.get('vel_sensitivity', 100)}%"
+            f"Velocity sensitivity: {settings['vel_sensitivity']}%"
         )
         self.bright_label.setText(
-            f"Velocity > brightness: {pad.get('brightness', 60)}%"
+            f"Velocity > brightness: {settings['brightness']}%"
         )
         self.volume_label.setText(
-            f"Volume: {pad.get('volume', 100)}%"
+            f"Volume: {settings['volume']}%"
         )
 
         self.pitch_label.setText(
-            f"Pitch: {pad.get('pitch', 0)} semitones"
+            f"Pitch: {settings['pitch']} semitones"
         )
 
-        pan = pad.get("pan", 0)
+        pan = settings["pan"]
         pan_text = "Center" if pan == 0 else (
             f"{abs(pan)}% {'Left' if pan < 0 else 'Right'}"
         )
@@ -2070,9 +2173,9 @@ class MainWindow(QMainWindow):
             self.select_pad(pad)
             return
 
-        is_hold = pad.get("mode", "One-shot") == "Hold"
         velocity = getattr(button, "click_velocity", 127)
         play_pad = self._pad_for_playback(pad)
+        is_hold = play_pad.get("mode", "One-shot") == "Hold"
         if not get_pad_layers(play_pad):
             self.select_pad(pad)
             self.status_label.setText(f"BANK {bank_label(self.active_bank)} EMPTY: {pad['name']}")
@@ -2096,16 +2199,15 @@ class MainWindow(QMainWindow):
         )
 
     def pad_released(self, pad, button):
-        if pad.get("mode") == "Hold":
-            voice_id = self.holding_voices.pop(
-                pad["id"], None
-            )
+        voice_id = self.holding_voices.pop(
+            pad["id"], None
+        )
 
-            if voice_id is not None:
-                self.engine.stop_voice(voice_id)
-                self.status_label.setText(
-                    f"STOPPED: {pad['name']}"
-                )
+        if voice_id is not None:
+            self.engine.stop_voice(voice_id)
+            self.status_label.setText(
+                f"STOPPED: {pad['name']}"
+            )
 
     def stop_all(self):
         self.engine.stop_all()
@@ -2336,7 +2438,12 @@ class MainWindow(QMainWindow):
         bank = "B" if bank == "B" else "A"
         self._push_undo()
         if bank == "B":
-            pad["shift_b"] = {"wav": "", "layers": []}
+            # keep Bank 2's own sound settings, only remove its sound
+            existing = pad.get("shift_b") or {}
+            cleared = {"wav": "", "layers": []}
+            for key in BANK_SETTING_KEYS:
+                cleared[key] = existing.get(key, pad.get(key, BANK_SETTING_DEFAULTS[key]))
+            pad["shift_b"] = cleared
         else:
             pad["wav"] = ""
             pad["layers"] = []
@@ -2420,51 +2527,67 @@ class MainWindow(QMainWindow):
         self.status_label.setText("PAD DELETED")
 
     def update_velocity_curve(self, value):
-        if self.selected_pad and value in VELOCITY_CURVES:
-            if self.selected_pad.get("velocity_curve") != value:
+        pad = self.selected_pad
+        if pad and value in VELOCITY_CURVES:
+            target = self._edit_target(pad)
+            if target.get("velocity_curve") != value:
                 self._push_undo()
-                self.selected_pad["velocity_curve"] = value
+                target["velocity_curve"] = value
                 self._update_title()
 
     def update_sensitivity(self, value):
-        if self.selected_pad:
+        pad = self.selected_pad
+        if pad:
             if self._drag_snapshot is None:
                 self._push_undo()
-            self.selected_pad["vel_sensitivity"] = value
+            self._edit_target(pad)["vel_sensitivity"] = value
             self.sens_label.setText(f"Velocity sensitivity: {value}%")
             self._update_title()
 
     def update_brightness(self, value):
-        if self.selected_pad:
+        pad = self.selected_pad
+        if pad:
             if self._drag_snapshot is None:
                 self._push_undo()
-            self.selected_pad["brightness"] = value
+            self._edit_target(pad)["brightness"] = value
             self.bright_label.setText(f"Velocity > brightness: {value}%")
             self._update_title()
 
     def update_volume(self, value):
-        if self.selected_pad:
-            if self._drag_snapshot is None:
-                self._push_undo()
-            self.selected_pad["volume"] = value
-            self.volume_label.setText(f"Volume: {value}%")
-            self._update_title()
+        pad = self.selected_pad
+        if not pad:
+            return
+        if self._shift_held():
+            # While the keyboard SHIFT key is held: snap to the closest 5% (on both banks)
+            snapped = int(round(int(value) / SHIFT_VOLUME_STEP) * SHIFT_VOLUME_STEP)
+            value = max(0, min(MAX_VOLUME, snapped))
+            if value != self.volume_slider.value():
+                self.volume_slider.blockSignals(True)
+                self.volume_slider.setValue(value)
+                self.volume_slider.blockSignals(False)
+        if self._drag_snapshot is None:
+            self._push_undo()
+        self._edit_target(pad)["volume"] = value
+        self.volume_label.setText(f"Volume: {value}%")
+        self._update_title()
 
     def update_pitch(self, value):
-        if self.selected_pad:
+        pad = self.selected_pad
+        if pad:
             if self._drag_snapshot is None:
                 self._push_undo()
-            self.selected_pad["pitch"] = value
+            self._edit_target(pad)["pitch"] = value
             self.pitch_label.setText(
                 f"Pitch: {value} semitones"
             )
             self._update_title()
 
     def update_pan(self, value):
-        if self.selected_pad:
+        pad = self.selected_pad
+        if pad:
             if self._drag_snapshot is None:
                 self._push_undo()
-            self.selected_pad["pan"] = value
+            self._edit_target(pad)["pan"] = value
 
             pan_text = "Center" if value == 0 else (
                 f"{abs(value)}% {'Left' if value < 0 else 'Right'}"
@@ -2474,16 +2597,13 @@ class MainWindow(QMainWindow):
             self._update_title()
 
     def update_mode(self, value):
-        if self.selected_pad and self.selected_pad.get("mode") != value:
-            self._push_undo()
-            self.selected_pad["mode"] = value
-            self._update_title()
-
-    def update_master_volume(self, value):
-        self.engine.set_master_volume(value)
-        self.master_label.setText(
-            f"Master Volume: {value}%"
-        )
+        pad = self.selected_pad
+        if pad:
+            target = self._edit_target(pad)
+            if target.get("mode") != value:
+                self._push_undo()
+                target["mode"] = value
+                self._update_title()
 
     # Right-click menu
     def show_pad_menu(self, pad, button, position):
@@ -2692,6 +2812,9 @@ class MainWindow(QMainWindow):
                     ),
                     "shift_b": {"wav": wav_b, "layers": layers_b},
                 })
+
+                # Bank 2 has its own sound settings (old profiles inherit Bank 1's values)
+                pad["shift_b"].update(normalize_bank_settings(raw_b, pad))
 
                 new_pads.append(pad)
 
