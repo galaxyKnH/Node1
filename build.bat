@@ -24,5 +24,10 @@ if errorlevel 1 (
 )
 
 echo.
-echo Built: %~dp0dist\Node 1.exe
+copy /Y "%~dp0dist\Node 1.exe" "%~dp0Node 1.exe" >nul
+if errorlevel 1 (
+    echo [ERROR] Could not copy the exe next to Node1.py
+    exit /b 1
+)
+echo Built: %~dp0Node 1.exe
 endlocal
